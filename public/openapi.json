@@ -4302,9 +4302,18 @@
             "type": "string",
             "description": "Enrollment token from the dashboard (kkce_...)"
           },
+          "keyAlgorithm": {
+            "type": "string",
+            "enum": [
+              "ed25519",
+              "ecdsa-p384"
+            ],
+            "default": "ed25519",
+            "description": "Algorithm of publicKey. Left out, the key is Ed25519 (connectors from before P-384)."
+          },
           "publicKey": {
             "type": "string",
-            "description": "Standard base64 (padded) of the raw 32-byte Ed25519 public key"
+            "description": "Ed25519: standard base64 (padded) of the raw 32-byte key. ECDSA P-384: standard base64 of the SubjectPublicKeyInfo DER (120 bytes, uncompressed point)."
           },
           "version": {
             "type": "string",
@@ -4348,7 +4357,7 @@
           },
           "signature": {
             "type": "string",
-            "description": "Standard base64 of the 64-byte Ed25519 signature"
+            "description": "Standard base64 of the signature by the current key: 64 bytes for Ed25519, ASN.1 DER for ECDSA P-384 (SHA-384). Verified with the algorithm stored for the connector."
           }
         },
         "required": [
@@ -4376,11 +4385,24 @@
           },
           "signature": {
             "type": "string",
-            "description": "Standard base64 of the 64-byte Ed25519 signature"
+            "description": "Standard base64 of the signature by the current key: 64 bytes for Ed25519, ASN.1 DER for ECDSA P-384 (SHA-384). Verified with the algorithm stored for the connector."
+          },
+          "newKeyAlgorithm": {
+            "type": "string",
+            "enum": [
+              "ed25519",
+              "ecdsa-p384"
+            ],
+            "default": "ed25519",
+            "description": "Algorithm of newPublicKey. Left out, the new key is Ed25519. A rotation to a weaker algorithm is refused."
           },
           "newPublicKey": {
             "type": "string",
-            "description": "The new key: standard base64 (padded) of the raw 32-byte Ed25519 public key"
+            "description": "The new key. Ed25519: standard base64 (padded) of the raw 32-byte key. ECDSA P-384: standard base64 of the SubjectPublicKeyInfo DER (120 bytes, uncompressed point)."
+          },
+          "newKeySignature": {
+            "type": "string",
+            "description": "Signature by the new key over the same message (V2), proving the connector holds it. Required unless both keys are Ed25519."
           }
         },
         "required": [
