@@ -4886,6 +4886,12 @@
           },
           "ocspStapled": {
             "type": "boolean"
+          },
+          "keyExchange": {
+            "type": "string",
+            "example": "X25519MLKEM768",
+            "maxLength": 64,
+            "description": "Negotiated key exchange group, e.g. X25519MLKEM768, X25519 or P-256"
           }
         },
         "required": [
@@ -4933,6 +4939,12 @@
           "keySize": {
             "type": "number",
             "example": 2048
+          },
+          "keyCurve": {
+            "type": "string",
+            "example": "P-256",
+            "maxLength": 32,
+            "description": "Curve of an ECDSA leaf key: P-256, P-384 or P-521"
           },
           "signatureAlgorithm": {
             "type": "string",
