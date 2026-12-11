@@ -24,7 +24,7 @@ This repo contains the public-facing website for [KrakenKey](https://krakenkey.i
 
 | Layer | Technology |
 |-------|-----------|
-| Framework | [Astro 5](https://astro.build) (static output) |
+| Framework | [Astro 7](https://astro.build) (static output) |
 | Styling | Custom CSS with design tokens (CSS variables) |
 | Fonts | Inter (sans), JetBrains Mono (mono), loaded via Google Fonts |
 | Docs | [Starlight](https://starlight.astro.build) at `/docs`, API reference generated from the OpenAPI spec by starlight-openapi |
@@ -130,7 +130,7 @@ web/
 
 ### Prerequisites
 
-- **Node.js** 18+ (22+ recommended)
+- **Node.js** 22.23.4 or later (Astro 7.5 refuses older versions). Builds use 24.24.0, pinned in `.node-version`
 - **npm**
 
 ### Install and Run
