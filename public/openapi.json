@@ -3931,6 +3931,20 @@
             "type": "string",
             "description": "Only jobs in this GitHub environment match"
           },
+          "allowedEvents": {
+            "description": "Workflow events allowed to exchange tokens, e.g. push or workflow_dispatch. Omit for any event except the ones outsiders can start (pull_request_target, workflow_run, check_run, check_suite, status, issue_comment, issues, discussion, discussion_comment, fork, watch, gollum); list one of those to allow it.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "allowedWorkflows": {
+            "description": "Workflow files allowed to start the run, e.g. .github/workflows/deploy.yml. Omit for any workflow.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "scopes": {
             "type": "array",
             "items": {
