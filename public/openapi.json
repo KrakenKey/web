@@ -2760,6 +2760,95 @@
         }
       }
     },
+    "/organizations/invitations": {
+      "get": {
+        "operationId": "OrganizationsController_myInvitations",
+        "summary": "List your pending organization invitations",
+        "parameters": [],
+        "tags": [
+          "Organizations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pending invitations"
+          }
+        }
+      }
+    },
+    "/organizations/invitations/{invitationId}/accept": {
+      "post": {
+        "operationId": "OrganizationsController_acceptInvitation",
+        "summary": "Accept an organization invitation",
+        "parameters": [
+          {
+            "name": "invitationId",
+            "required": true,
+            "in": "path",
+            "description": "Invitation UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "Organizations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Joined the organization"
+          },
+          "404": {
+            "description": "Invitation not found or expired"
+          },
+          "409": {
+            "description": "Already in an organization, active paid plan, or organization dissolving"
+          }
+        }
+      }
+    },
+    "/organizations/invitations/{invitationId}/decline": {
+      "post": {
+        "operationId": "OrganizationsController_declineInvitation",
+        "summary": "Decline an organization invitation",
+        "parameters": [
+          {
+            "name": "invitationId",
+            "required": true,
+            "in": "path",
+            "description": "Invitation UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "Organizations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Invitation declined"
+          },
+          "404": {
+            "description": "Invitation not found"
+          }
+        }
+      }
+    },
     "/organizations/{id}": {
       "get": {
         "operationId": "OrganizationsController_findOne",
@@ -2862,7 +2951,7 @@
     "/organizations/{id}/members": {
       "post": {
         "operationId": "OrganizationsController_inviteMember",
-        "summary": "Invite a user to the organization",
+        "summary": "Invite a user to the organization (they join once they accept), or change a member role",
         "parameters": [
           {
             "name": "id",
@@ -2894,13 +2983,85 @@
         ],
         "responses": {
           "201": {
-            "description": "Member invited"
+            "description": "Invitation created ({ status: 'invited' }) or existing member's role changed ({ status: 'role_updated' })"
           },
           "404": {
             "description": "Organization or user not found"
           },
           "409": {
             "description": "User already in another org"
+          }
+        }
+      }
+    },
+    "/organizations/{id}/invitations": {
+      "get": {
+        "operationId": "OrganizationsController_orgInvitations",
+        "summary": "List the organization's pending invitations",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Organization UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "Organizations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pending invitations"
+          }
+        }
+      }
+    },
+    "/organizations/{id}/invitations/{invitationId}": {
+      "delete": {
+        "operationId": "OrganizationsController_revokeInvitation",
+        "summary": "Withdraw a pending invitation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Organization UUID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "invitationId",
+            "required": true,
+            "in": "path",
+            "description": "Invitation UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "Organizations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Invitation withdrawn"
+          },
+          "404": {
+            "description": "Invitation not found"
           }
         }
       }
@@ -3559,7 +3720,7 @@
             "description": "User updated"
           },
           "403": {
-            "description": "Access denied"
+            "description": "Access denied, or a non-admin tried to change the email"
           },
           "404": {
             "description": "User not found"
