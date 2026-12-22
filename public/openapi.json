@@ -172,6 +172,12 @@
         "responses": {
           "200": {
             "description": "Returns JWT access token"
+          },
+          "401": {
+            "description": "The state does not match, or the code expired or was already used"
+          },
+          "502": {
+            "description": "The sign-in service failed"
           }
         }
       }
