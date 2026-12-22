@@ -3824,6 +3824,12 @@
           },
           "404": {
             "description": "User not found"
+          },
+          "409": {
+            "description": "The user owns an organization, or a marketplace bills the subscription"
+          },
+          "503": {
+            "description": "The Stripe subscription could not be canceled; nothing was deleted"
           }
         }
       }
