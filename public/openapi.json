@@ -2790,7 +2790,7 @@
     "/organizations/invitations": {
       "get": {
         "operationId": "OrganizationsController_myInvitations",
-        "summary": "List your pending organization invitations",
+        "summary": "List your pending organization invitations (id and expiry; the details are in the invitation email)",
         "parameters": [],
         "tags": [
           "Organizations"
@@ -2807,21 +2807,54 @@
         }
       }
     },
-    "/organizations/invitations/{invitationId}/accept": {
+    "/organizations/invitations/view": {
       "post": {
-        "operationId": "OrganizationsController_acceptInvitation",
-        "summary": "Accept an organization invitation",
-        "parameters": [
-          {
-            "name": "invitationId",
-            "required": true,
-            "in": "path",
-            "description": "Invitation UUID",
-            "schema": {
-              "type": "string"
+        "operationId": "OrganizationsController_viewInvitation",
+        "summary": "Show the invitation an emailed link is for",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvitationTokenDto"
+              }
             }
           }
+        },
+        "tags": [
+          "Organizations"
         ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The invitation"
+          },
+          "404": {
+            "description": "Invitation not found or expired"
+          }
+        }
+      }
+    },
+    "/organizations/invitations/accept": {
+      "post": {
+        "operationId": "OrganizationsController_acceptInvitation",
+        "summary": "Accept an organization invitation from its emailed link",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvitationTokenDto"
+              }
+            }
+          }
+        },
         "tags": [
           "Organizations"
         ],
@@ -3016,7 +3049,10 @@
             "description": "Organization or user not found"
           },
           "409": {
-            "description": "User already in another org"
+            "description": "User already in another org, or several accounts match the email address"
+          },
+          "503": {
+            "description": "The invitation email could not be sent; nobody was invited"
           }
         }
       }
@@ -4936,6 +4972,18 @@
         },
         "required": [
           "name"
+        ]
+      },
+      "InvitationTokenDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The token from the link in the invitation email (the part after `#token=`)"
+          }
+        },
+        "required": [
+          "token"
         ]
       },
       "InviteMemberDto": {
