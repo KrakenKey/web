@@ -1,0 +1,30 @@
+# Dependabot version updates. Options:
+# https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference
+#
+# Node.js is pinned in .node-version, which Dependabot does not read.
+# There is no CI here: check that the Cloudflare Pages preview built before
+# merging, because merging deploys the site.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: tuesday
+      time: "06:00"
+    cooldown:
+      default-days: 3
+      semver-major-days: 14
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      # Starlight and starlight-openapi are 0.x, where a minor can break.
+      # They need matching Astro versions, so they stay in the same pull
+      # request as Astro.
+      npm-minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+      astro-major:
+        patterns: [astro, "@astrojs/*", "starlight*"]
+        update-types: [major]
