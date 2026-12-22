@@ -1842,6 +1842,27 @@
         }
       }
     },
+    "/endpoints/results/latest": {
+      "get": {
+        "operationId": "EndpointsController_getAllLatestResults",
+        "summary": "Get the latest scan result per probe for all endpoints",
+        "description": "One flat list for every endpoint `GET /endpoints` returns; group by `endpointId`. Endpoints without results are not in it.",
+        "parameters": [],
+        "tags": [
+          "Endpoints"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Latest scan results by endpoint and probe"
+          }
+        }
+      }
+    },
     "/endpoints/{id}": {
       "get": {
         "operationId": "EndpointsController_findOne",
