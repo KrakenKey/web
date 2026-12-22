@@ -17,10 +17,22 @@
   --sl-color-black: #0c1222;
 }
 
+/* The rule above also applies to the light theme and wins over Starlight's own
+   light colors, so every color it sets needs a light value here. */
 :root[data-theme='light'] {
   --sl-color-accent-low: #cffafe;
   --sl-color-accent: #0e7490;
   --sl-color-accent-high: #164e63;
+
+  --sl-color-white: #0f172a;
+  --sl-color-gray-1: #1e293b;
+  --sl-color-gray-2: #334155;
+  --sl-color-gray-3: #475569;
+  --sl-color-gray-4: #64748b;
+  --sl-color-gray-5: #cbd5e1;
+  --sl-color-gray-6: #e2e8f0;
+  --sl-color-gray-7: #f1f5f9;
+  --sl-color-black: #ffffff;
 }
 
 /* Guides use <details> for Portal / CLI / Terraform routes. */
@@ -37,10 +49,9 @@
 
 /* Diagrams in src/components/docs/: inline SVG drawn with theme colors. */
 .kk-diagram {
-  /* Fixed cyan: the light theme swaps the accent tokens but keeps the dark grays. */
-  --kk-accent: #06b6d4;
-  --kk-accent-low: #083344;
-  --kk-accent-high: #a5f3fc;
+  --kk-accent: var(--sl-color-accent);
+  --kk-accent-low: var(--sl-color-accent-low);
+  --kk-accent-high: var(--sl-color-accent-high);
   margin: 1.5rem 0;
 }
 
