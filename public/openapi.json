@@ -3105,6 +3105,9 @@
           "400": {
             "description": "Cannot remove the owner"
           },
+          "403": {
+            "description": "Only owners and admins can remove someone else"
+          },
           "404": {
             "description": "Member not found in org"
           }
