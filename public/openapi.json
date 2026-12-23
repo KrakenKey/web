@@ -32,7 +32,18 @@
       "get": {
         "operationId": "AuthController_register",
         "summary": "Redirect to registration",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "ref",
+            "required": false,
+            "in": "query",
+            "description": "Where the visitor came from, for example \"reddit/my-post\". Kept with the account if this sign-in creates one. Lowercased and cut to 64 characters; never refused.",
+            "schema": {
+              "maxLength": 64,
+              "type": "string"
+            }
+          }
+        ],
         "tags": [
           "Authentication"
         ],
@@ -48,6 +59,16 @@
         "operationId": "AuthController_login",
         "summary": "Redirect to SSO login",
         "parameters": [
+          {
+            "name": "ref",
+            "required": false,
+            "in": "query",
+            "description": "Where the visitor came from, for example \"reddit/my-post\". Kept with the account if this sign-in creates one. Lowercased and cut to 64 characters; never refused.",
+            "schema": {
+              "maxLength": 64,
+              "type": "string"
+            }
+          },
           {
             "name": "source",
             "required": false,
