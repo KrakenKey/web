@@ -159,7 +159,8 @@ krakenkey --output json cert issue \
 ```
 
 - `--domain` is the common name. Repeat `--san` for each extra name.
-- `--key-type` defaults to `ecdsa-p256`. Use `rsa-2048` if the target platform needs RSA.
+- `--key-type` defaults to `ecdsa-p384` (`ecdsa-p256` before CLI v0.9.0). Pass `ecdsa-p256` for CloudFront, or `rsa-2048` if the target platform needs RSA.
+- If a key already exists at `--key-out`, CLI v0.9.2 and later keep it until the new certificate is issued, then install the new key and files together. If the command exits 1, its error shows how to finish.
 - `--wait` polls every 15 seconds for up to 10 minutes (`--poll-interval`, `--poll-timeout`). The JSON result includes `id`, `status` and `expiresAt`.
 - `--auto-renew` lets KrakenKey renew the certificate before expiry with the same CSR and key. Renewed certificates still have to be fetched where they are deployed (step 7).
 - Keep the key file out of version control; add it to `.gitignore` if it sits inside a repo.
@@ -173,7 +174,7 @@ krakenkey --output json cert issue \
   openssl s_client -connect example.com:443 -servername example.com </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -enddate
   ```
 
-- Renewals: `krakenkey cert download <cert-id> --format fullchain --out <path>` fetches the current certificate. Suggest a daily cron job or CI step that downloads it and reloads the server, or use the GitHub Action `KrakenKey/cert-action` in CI. Traefik needs more than new files to reload (https://krakenkey.io/docs/integrations/traefik/), and Kubernetes keeps the certificate in a Secret (https://krakenkey.io/docs/integrations/kubernetes/).
+- Renewals: `krakenkey cert download <cert-id> --format fullchain --out <path>` fetches the current certificate. Suggest a daily cron job or CI step that downloads it and reloads the server (with CLI v0.9.2 or later, `krakenkey cert renew <cert-id> --if-due --wait --fullchain-out <path>` renews when due and otherwise updates an outdated file), or use the GitHub Action `KrakenKey/cert-action` in CI. Traefik needs more than new files to reload (https://krakenkey.io/docs/integrations/traefik/), and Kubernetes keeps the certificate in a Secret (https://krakenkey.io/docs/integrations/kubernetes/).
 - Optional monitoring: `krakenkey endpoint add example.com` makes KrakenKey watch the live certificate. Add KrakenKey's hosted probes with `krakenkey endpoint region add <endpoint-id> us-east-1`; the free Starter plan includes one hosted endpoint, Pro 25 and Business 150. Other endpoints need a probe the user runs.
 
 Finish by telling the user:

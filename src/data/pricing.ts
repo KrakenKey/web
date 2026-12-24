@@ -93,7 +93,11 @@ export const COMPARISON: ComparisonGroup[] = [
     rows: [
       { label: 'Domains', values: ['3', '15', '100'] },
       { label: 'Active certificates', values: ['10', '150', '1,000'] },
-      { label: 'New certificates per month', values: ['5', '100', '1,000'] },
+      {
+        label: 'New certificates per month',
+        values: ['5', '100', '1,000'],
+        note: 'Renewals don\'t count. An issued certificate still counts after you delete it.',
+      },
       {
         label: 'Auto-renewal starts',
         values: ['10 days before expiry', '30 days before expiry', '30 days before expiry'],
@@ -131,7 +135,7 @@ export const COMPARISON: ComparisonGroup[] = [
       {
         label: 'Organization members',
         values: ['None', 'Up to 3', 'Unlimited'],
-        note: 'Members share domains, certificates and endpoints under the organization\'s plan, with owner, admin, member and viewer roles.',
+        note: 'Members share domains, certificates and endpoints under the organization\'s plan, with owner, admin, member and viewer roles. Someone who leaves keeps their own domains and certificates, and verifies the domains again.',
       },
     ],
   },

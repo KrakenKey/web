@@ -22,7 +22,7 @@ If the key should never exist anywhere but the server, run the CLI on the server
 
 - A verified domain in KrakenKey with both DNS records from [Getting started](/docs/getting-started/).
 - In the repository's **Settings → Secrets and variables → Actions**:
-  - Secret `KRAKENKEY_API_KEY`: an API key from the KrakenKey dashboard.
+  - Secret `KRAKENKEY_API_KEY`: an API key from the KrakenKey dashboard. To avoid storing a key, use [GitHub OIDC](#sign-in-without-a-stored-api-key) instead.
   - Secret `DEPLOY_SSH_KEY`: a private SSH key for a deploy user on the server.
   - Variable `DEPLOY_KNOWN_HOSTS`: the server's host key line, from `ssh-keyscan web1.example.com` checked against the server itself.
 - On the server, a deploy user that owns `/srv/tls` and can reload the web server without a password. For nginx, a sudoers file like:
@@ -147,25 +147,53 @@ jobs:
 
 How it behaves:
 
-- **Most days nothing happens.** With `if-due: 'true'` the action renews only inside your plan's renewal window (30 days before expiry on Pro and Business, 10 on the free Starter plan). Outside it, it still downloads the current certificate and sets `renewed` to `false`.
+- **Most days nothing happens.** With `if-due: 'true'` the action renews only inside your plan's renewal window (30 days before expiry on Pro and Business, 10 on the free Starter plan). Outside it, it still downloads the current certificate and sets `renewed` to `false`. The step fails if the certificate, chain or full chain can't be downloaded or saved, so the deploy step never runs with missing files.
 - **The deploy compares fingerprints with what the server actually serves.** If a renewal ran but the deploy failed, or someone restored an old file, the next run notices and deploys again. Connect to the server's own address in `HOST`, not a load balancer or CDN in front of it.
 - **Only the certificate moves.** Renewal reuses the original CSR, so the key already on the server still matches.
 - **One run at a time.** The `concurrency` group stops a manual run and a scheduled one from renewing together.
 
 For several servers, turn the deploy step into a matrix over hostnames, or loop over them in the script.
 
+## Sign in without a stored API key
+
+Leave out `api-key` and the action exchanges the job's GitHub OIDC token for a KrakenKey key that lasts 15 minutes.
+
+1. In the KrakenKey dashboard, under **API Keys → GitHub Actions**, add a trust policy for the repository. You can limit it to branches, a GitHub environment, scopes, and specific domains or certificates.
+2. Copy the policy's ID from the workflow the dashboard shows. It isn't a secret.
+3. Let the job request a token, and pass the ID as `trust-id`:
+
+```yaml
+permissions:
+  id-token: write
+  contents: read
+
+# ...
+      - name: Renew if due
+        id: cert
+        uses: krakenkey/cert-action@v1
+        with:
+          trust-id: 3f1c2b9e-7a54-4c1d-9b0e-2d8f6a5c4e31 # your policy's ID
+          command: renew
+          cert-id: ${{ vars.KK_CERT_ID }}
+          if-due: 'true'
+```
+
+Always set `trust-id` when you leave out `api-key`. Any KrakenKey account can add a policy for a repository, and without the ID the job fails when more than one matches.
+
 ## Things to know
 
 - **Scheduled workflows can stop.** GitHub disables `schedule` triggers in a public repository after 60 days with no activity, and delays or drops runs when its queue is busy. Add the hostnames as [monitored endpoints](/docs/cli/commands/#krakenkey-endpoint) in KrakenKey so a stalled schedule shows up as an expiring certificate long before it becomes an outage.
-- **Pin the CLI if you want repeatable runs.** The action installs the latest `krakenkey` CLI by default. Set `cli-version: v0.8.0` (or another release) to pin it.
+- **Pin the CLI if you want repeatable runs.** The action installs the latest `krakenkey` CLI by default. Set `cli-version: v0.9.2` (or another release) to pin it.
 - **Treat the API key like a deploy credential.** It can manage the account's domains and certificates. Keep it in a repository or environment secret, and use a [GitHub environment](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-deployments/managing-environments-for-deployment) with required reviewers if pull requests from forks or other branches shouldn't be able to reach it.
+- **Choose the key type when you issue.** The action creates ECDSA P-384 keys by default. Set `key-type: ecdsa-p256` or an RSA type if something that receives the certificate needs it. To change the key later, renew with `new-key: 'true'` and deploy the key together with the certificate.
 - **Lost the key?** Run the issue workflow again. That creates a new key and a new certificate, so update `KK_CERT_ID` afterwards.
 
 ## Troubleshooting
 
 | Symptom | Cause |
 | --- | --- |
-| Renew step fails with `Certificate must be in 'issued' state to renew` | The certificate is mid-renewal, or a renewal failed. `krakenkey cert show <id>` gives the status and any failure reason; `krakenkey cert retry <id>` retries a failed one. |
+| Renew step fails with `Certificate must be in 'issued' state to renew` | The certificate isn't issued: it failed, was revoked, or is still being issued. `krakenkey cert show <id>` gives the status and any failure reason; `krakenkey cert retry <id>` retries a failed one. |
+| Renew step fails with `Renewal of certificate ... failed` | The renewal failed and KrakenKey kept the current certificate. The message gives the reason. Fix it and run the workflow again; with `if-due` it waits for the next automatic attempt, so run `krakenkey cert retry <id>` to renew sooner. |
 | Deploy runs every day | The fingerprint check never matches. Check `HOST` reaches the server itself, and that nginx was reloaded and points at `/srv/tls`. |
 | `Host key verification failed` | `DEPLOY_KNOWN_HOSTS` doesn't match the server. Regenerate it and compare with `ssh-keygen -lf` on the server. |
 | `sudo: a password is required` | The sudoers line doesn't match the exact command paths used in the workflow. |

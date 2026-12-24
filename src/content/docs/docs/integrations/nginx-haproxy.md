@@ -203,7 +203,7 @@ systemctl start krakenkey-renew.service && journalctl -u krakenkey-renew -n 5
 
 On Pro and Business renewal starts 30 days out, so a missed day or a failed run doesn't matter: the next run tries again and the old certificate keeps serving. On the free Starter plan the window is 10 days, so keep an eye on failed runs, or use the [Caddy guide's script](/docs/integrations/caddy/#3-renew-with-a-timer), which renews when a third of the lifetime is left instead of waiting for the plan window.
 
-If you rebuild the server and lose the key, run step 1 again. That issues a new certificate with a new key; `cert renew` can't help, because the old CSR belongs to a key you no longer have.
+If you rebuild the server and lose the key, run `krakenkey cert renew <id> --new-key --wait` with the same output paths as in step 1 (CLI v0.9.0 or later). It renews with a new key and keeps the certificate ID, which `krakenkey cert list` shows. A plain `cert renew` can't help, because it reuses the CSR of the key you no longer have.
 
 ## 4. Verify what's served
 
