@@ -53,9 +53,9 @@ The connector holds the private keys and the access it needs to deploy (file per
 | `local` | Key store | Built in | Creates keys on the machine and keeps them under the data directory. |
 | `file` | Target | Built in | Writes the certificate, chain, full chain and key as PEM files, then runs a command such as a reload. |
 | `exec` | Target | Built in | Runs your own command with the certificate files, and again to roll back. |
-| [`azure-keyvault`](https://github.com/KrakenKey/connector/blob/v0.4.1/plugins/azure-keyvault/README.md) | Key store and target | Plugin | As a key store, Key Vault creates the key and the CSR and keeps the certificate. As a target, it deploys certificates to Key Vault certificates for services that read them without a version, in the same vault or others. |
-| [`azure-appgateway`](https://github.com/KrakenKey/connector/blob/v0.4.1/plugins/azure-appgateway/README.md) | Target | Plugin | Points an Application Gateway v2 SSL certificate at a specific Key Vault secret version. |
-| [`aws-acm`](https://github.com/KrakenKey/connector/blob/v0.4.1/plugins/aws-acm/README.md) | Target | Plugin | Re-imports into an existing ACM certificate, so load balancers, CloudFront and API Gateway keep the same ARN. |
+| [`azure-keyvault`](https://github.com/KrakenKey/connector/blob/v0.4.2/plugins/azure-keyvault/README.md) | Key store and target | Plugin | As a key store, Key Vault creates the key and the CSR and keeps the certificate. As a target, it deploys certificates to Key Vault certificates for services that read them without a version, in the same vault or others. |
+| [`azure-appgateway`](https://github.com/KrakenKey/connector/blob/v0.4.2/plugins/azure-appgateway/README.md) | Target | Plugin | Points an Application Gateway v2 SSL certificate at a specific Key Vault secret version. |
+| [`aws-acm`](https://github.com/KrakenKey/connector/blob/v0.4.2/plugins/aws-acm/README.md) | Target | Plugin | Re-imports into an existing ACM certificate, so load balancers, CloudFront and API Gateway keep the same ARN. |
 
 Plugins are separate executables that the connector starts and talks to over gRPC, the same model Terraform uses for providers. The Linux packages and the container image include all three, and each release ships them with the connector's version.
 
@@ -171,7 +171,7 @@ KrakenKey Packages <packages@krakenkey.io>
 386E 2558 2384 DD74 692A  4EE9 F7BA 53A4 E94F A5DA
 ```
 
-To check it yourself: `curl -fsSL https://packages.krakenkey.io/keys/krakenkey.asc | gpg --show-keys`. If you'd rather not add a repository, each [release](https://github.com/KrakenKey/connector/releases/tag/v0.4.1) also has the `.deb` and `.rpm` files (`krakenkey-connector_<version>_linux_<arch>.deb` and `.rpm`), covered by the signed `checksums.txt` described under [Release binaries](#release-binaries):
+To check it yourself: `curl -fsSL https://packages.krakenkey.io/keys/krakenkey.asc | gpg --show-keys`. If you'd rather not add a repository, each [release](https://github.com/KrakenKey/connector/releases/tag/v0.4.2) also has the `.deb` and `.rpm` files (`krakenkey-connector_<version>_linux_<arch>.deb` and `.rpm`), covered by the signed `checksums.txt` described under [Release binaries](#release-binaries):
 
 ```bash
 # Debian, Ubuntu
@@ -198,10 +198,10 @@ You enroll and start it in steps 5 and 6.
 
 ### Container image
 
-`ghcr.io/krakenkey/connector`, for `linux/amd64` and `linux/arm64`. Pin a version tag (`v0.4.1`, or `0.4` for the latest patch release) rather than `latest`, so upgrades happen when you choose. Images are signed with Sigstore by the release workflow. Checking the signature needs [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) v3 or later:
+`ghcr.io/krakenkey/connector`, for `linux/amd64` and `linux/arm64`. Pin a version tag (`v0.4.2`, or `0.4` for the latest patch release) rather than `latest`, so upgrades happen when you choose. Images are signed with Sigstore by the release workflow. Checking the signature needs [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) v3 or later:
 
 ```bash
-VERSION=0.4.1
+VERSION=0.4.2
 docker pull ghcr.io/krakenkey/connector:v${VERSION}
 cosign verify ghcr.io/krakenkey/connector:v${VERSION} \
   --certificate-identity "https://github.com/KrakenKey/connector/.github/workflows/release.yaml@refs/tags/v${VERSION}" \
@@ -228,10 +228,10 @@ On Linux, prefer the packages: they include the plugins and the systemd service.
 
 ### Release binaries
 
-Each [release](https://github.com/KrakenKey/connector/releases/tag/v0.4.1) has archives for Linux and macOS (amd64 and arm64) of the connector and each plugin, a `checksums.txt` covering them, and its Sigstore signature, `checksums.txt.sigstore.json`. There is no long-lived signing key: the signature is tied to the release workflow and the tag.
+Each [release](https://github.com/KrakenKey/connector/releases/tag/v0.4.2) has archives for Linux and macOS (amd64 and arm64) of the connector and each plugin, a `checksums.txt` covering them, and its Sigstore signature, `checksums.txt.sigstore.json`. There is no long-lived signing key: the signature is tied to the release workflow and the tag.
 
 ```bash
-VERSION=0.4.1
+VERSION=0.4.2
 OS=linux        # linux or darwin
 ARCH=amd64      # amd64 or arm64
 ARCHIVE="krakenkey-connector_${VERSION}_${OS}_${ARCH}.tar.gz"
@@ -259,7 +259,7 @@ krakenkey-connector version
 The packages and the container image already have the plugins. With Homebrew or the release binaries, download each plugin you need from the same release as the connector, named `krakenkey-connector-plugin-<name>_<version>_<os>_<arch>.tar.gz`, check it against the same `checksums.txt`, and install it under the data directory:
 
 ```bash
-VERSION=0.4.1
+VERSION=0.4.2
 OS=linux
 ARCH=amd64
 PLUGIN=azure-keyvault   # or azure-appgateway, aws-acm
@@ -278,12 +278,12 @@ Then declare it in the config with that version and the checksum it printed:
 
 ```yaml
 plugins:
-  azure-keyvault: { version: 0.4.1, sha256: "<sha256 printed above>" }
+  azure-keyvault: { version: 0.4.2, sha256: "<sha256 printed above>" }
 ```
 
 A plugin under the data directory always needs both `version` and `sha256`. Connector upgrades don't touch it; to move it to a new release, install the new version the same way and update `version` and `sha256`.
 
-To keep plugins out of the connector user's reach, install them as root in the system plugin directory instead, `/usr/lib/krakenkey-connector/plugins/<name>/<version>/`, and write its `plugins.lock` by running `sha256sum */*/krakenkey-connector-plugin-* > plugins.lock` in that directory. The binaries, `plugins.lock` and every directory up to `/` must be owned by root. Plugins there need no `sha256` in the config, and can be declared without a version, like the [bundled plugins](#plugin-versions). See the [connector README](https://github.com/KrakenKey/connector/blob/v0.4.1/README.md#external-plugins) for every rule.
+To keep plugins out of the connector user's reach, install them as root in the system plugin directory instead, `/usr/lib/krakenkey-connector/plugins/<name>/<version>/`, and write its `plugins.lock` by running `sha256sum */*/krakenkey-connector-plugin-* > plugins.lock` in that directory. The binaries, `plugins.lock` and every directory up to `/` must be owned by root. Plugins there need no `sha256` in the config, and can be declared without a version, like the [bundled plugins](#plugin-versions). See the [connector README](https://github.com/KrakenKey/connector/blob/v0.4.2/README.md#external-plugins) for every rule.
 
 ### Service user and data directory
 
@@ -345,7 +345,7 @@ plugins:
 
 The config keeps working when you upgrade the package or the image. You can still pin a plugin by setting `version` to the connector's version (what `krakenkey-connector version` prints, without the leading `v`), but then you have to change it on every upgrade. A plugin without a version is never taken from `<data_dir>/plugins`; plugins installed there, as with Homebrew or the release binaries, always need `version` and `sha256`. `validate` shows which version it used.
 
-The examples below declare plugins without a version. With Homebrew or the release binaries, use `{ version: 0.4.1, sha256: "..." }` instead, as in [Plugins on a host](#plugins-on-a-host).
+The examples below declare plugins without a version. With Homebrew or the release binaries, use `{ version: 0.4.2, sha256: "..." }` instead, as in [Plugins on a host](#plugins-on-a-host).
 
 ### Verify
 
@@ -387,7 +387,7 @@ certificates:
 
 A connector that doesn't run as root, such as the packaged service or the container, can only set `owner` to its own user or a group it belongs to. With the packaged service, the target directory and the reload command also need the setup in [File targets and reload commands](#file-targets-and-reload-commands).
 
-To install somewhere the `file` target doesn't cover, use the `exec` target: it runs your command with `KK_ACTION=deploy` and the paths in `KK_CERT_FILE`, `KK_CHAIN_FILE`, `KK_FULLCHAIN_FILE` and `KK_KEY_FILE`, and again with `KK_ACTION=rollback` and the previous files if the deployment fails. See the [README](https://github.com/KrakenKey/connector/blob/v0.4.1/README.md#built-in-target-exec).
+To install somewhere the `file` target doesn't cover, use the `exec` target: it runs your command with `KK_ACTION=deploy` and the paths in `KK_CERT_FILE`, `KK_CHAIN_FILE`, `KK_FULLCHAIN_FILE` and `KK_KEY_FILE`, and again with `KK_ACTION=rollback` and the previous files if the deployment fails. See the [README](https://github.com/KrakenKey/connector/blob/v0.4.2/README.md#built-in-target-exec).
 
 ### Azure Key Vault and Application Gateway
 
@@ -682,7 +682,7 @@ List each certificate ARN the connector manages. It never creates, tags or delet
 
 With the Linux packages, put these settings in the service's environment file: `/etc/default/krakenkey-connector` on Debian and Ubuntu, `/etc/sysconfig/krakenkey-connector` on RPM-based systems. It is readable only by root and the `krakenkey-connector` group, and has commented examples. Don't put an API key or enrollment token there.
 
-Plugins inherit the connector's environment, minus its KrakenKey credentials. Some cloud SDK settings decide where a plugin sends private keys and tokens, such as `AWS_ENDPOINT_URL`, `AZURE_AUTHORITY_HOST`, `HTTPS_PROXY` and `SSL_CERT_FILE`. Whoever can set the connector's environment or the SDK config files is inside your trust boundary, so set these only on purpose. The [README](https://github.com/KrakenKey/connector/blob/v0.4.1/README.md#trust-boundary) has the full list.
+Plugins inherit the connector's environment, minus its KrakenKey credentials. Some cloud SDK settings decide where a plugin sends private keys and tokens, such as `AWS_ENDPOINT_URL`, `AZURE_AUTHORITY_HOST`, `HTTPS_PROXY` and `SSL_CERT_FILE`. Whoever can set the connector's environment or the SDK config files is inside your trust boundary, so set these only on purpose. The [README](https://github.com/KrakenKey/connector/blob/v0.4.2/README.md#trust-boundary) has the full list.
 
 ## 5. Enroll, validate and run once
 
@@ -712,7 +712,7 @@ docker run --rm \
   -v /etc/krakenkey-connector/enrollment-token:/run/secrets/kk_enrollment_token:ro \
   -v /etc/krakenkey-connector/config.yaml:/etc/krakenkey-connector/config.yaml:ro \
   -v krakenkey-connector-data:/var/lib/krakenkey-connector \
-  ghcr.io/krakenkey/connector:v0.4.1 enroll --config /etc/krakenkey-connector/config.yaml
+  ghcr.io/krakenkey/connector:v0.4.2 enroll --config /etc/krakenkey-connector/config.yaml
 sudo rm /etc/krakenkey-connector/enrollment-token
 ```
 
@@ -855,7 +855,7 @@ The image runs `run` with the default config path, so no command is needed. Moun
 docker run -d --name krakenkey-connector --restart unless-stopped \
   -v /etc/krakenkey-connector/config.yaml:/etc/krakenkey-connector/config.yaml:ro \
   -v krakenkey-connector-data:/var/lib/krakenkey-connector \
-  ghcr.io/krakenkey/connector:v0.4.1
+  ghcr.io/krakenkey/connector:v0.4.2
 ```
 
 Pass cloud settings such as `AZURE_TOKEN_CREDENTIALS` with `-e`. With plugins declared without a version, the config keeps working when you move to a new image tag.
@@ -957,7 +957,7 @@ Nothing on the targets is removed: Key Vault keeps its certificate versions, and
 
 ## Reference
 
-- [Connector repository](https://github.com/KrakenKey/connector) and [README](https://github.com/KrakenKey/connector/blob/v0.4.1/README.md): every command, flag and config key.
+- [Connector repository](https://github.com/KrakenKey/connector) and [README](https://github.com/KrakenKey/connector/blob/v0.4.2/README.md): every command, flag and config key.
 - [Changelog](https://github.com/KrakenKey/connector/blob/main/CHANGELOG.md) and [releases](https://github.com/KrakenKey/connector/releases).
-- Plugin READMEs: [azure-keyvault](https://github.com/KrakenKey/connector/blob/v0.4.1/plugins/azure-keyvault/README.md), [azure-appgateway](https://github.com/KrakenKey/connector/blob/v0.4.1/plugins/azure-appgateway/README.md), [aws-acm](https://github.com/KrakenKey/connector/blob/v0.4.1/plugins/aws-acm/README.md).
-- [Writing a plugin](https://github.com/KrakenKey/connector/blob/v0.4.1/README.md#writing-a-plugin): the gRPC protocol and Go SDK.
+- Plugin READMEs: [azure-keyvault](https://github.com/KrakenKey/connector/blob/v0.4.2/plugins/azure-keyvault/README.md), [azure-appgateway](https://github.com/KrakenKey/connector/blob/v0.4.2/plugins/azure-appgateway/README.md), [aws-acm](https://github.com/KrakenKey/connector/blob/v0.4.2/plugins/aws-acm/README.md).
+- [Writing a plugin](https://github.com/KrakenKey/connector/blob/v0.4.2/README.md#writing-a-plugin): the gRPC protocol and Go SDK.
