@@ -565,7 +565,7 @@
             "description": "No trust policy matches the repository, ref and environment"
           },
           "409": {
-            "description": "Several trust policies match; pass trustId"
+            "description": "Several trust policies match, possibly of other accounts; pass trustId"
           }
         }
       }
