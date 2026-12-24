@@ -20,6 +20,8 @@ KrakenKey issues TLS certificates through ACME DNS-01. You do a one-time DNS set
 
 - **[nginx and HAProxy](/docs/integrations/nginx-haproxy/)**: issue on the server, point the proxy at the files, and renew with a systemd timer.
 - **[Caddy](/docs/integrations/caddy/)**: load a KrakenKey wildcard with the `tls` directive for internal hosts, with no DNS credentials on the proxy.
+- **[Traefik](/docs/integrations/traefik/)**: load the certificate with the file provider, and renew it so that Traefik picks up the new one without a restart.
+- **[Kubernetes](/docs/integrations/kubernetes/)**: keep a TLS Secret for an Ingress or Gateway renewed, from a CronJob or from CI, with access to that one Secret only.
 - **[GitHub Actions](/docs/integrations/github-actions/)**: issue once, renew on a schedule, and deploy to servers over SSH only when they serve an older certificate.
 - **[AWS Certificate Manager, ALB, and CloudFront](/docs/integrations/aws-acm/)**: import into ACM, keep the key in Secrets Manager, and re-import each renewal to the same ARN.
 - **[Terraform](/docs/integrations/terraform/)**: register domains, publish their DNS records, issue certificates and set up monitoring in code, without the private key in state.

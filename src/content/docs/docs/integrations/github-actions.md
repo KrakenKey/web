@@ -16,7 +16,7 @@ This guide sets up two workflows for a web server at `example.com`:
 
 The `issue` command creates the private key on the runner, so the key passes through GitHub's runner and your SSH connection once, at issuance. Renewals reuse the same key, so after that only certificates travel. GitHub-hosted runners are discarded after each job.
 
-If the key should never exist anywhere but the server, run the CLI on the server instead: see [nginx and HAProxy](/docs/integrations/nginx-haproxy/) or [Caddy](/docs/integrations/caddy/). For AWS load balancers and CloudFront, see [AWS ACM](/docs/integrations/aws-acm/), which uses the same action.
+If the key should never exist anywhere but the server, run the CLI on the server instead: see [nginx and HAProxy](/docs/integrations/nginx-haproxy/), [Caddy](/docs/integrations/caddy/) or [Traefik](/docs/integrations/traefik/). For a cluster, see [Kubernetes](/docs/integrations/kubernetes/). For AWS load balancers and CloudFront, see [AWS ACM](/docs/integrations/aws-acm/), which uses the same action.
 
 ## Prerequisites
 
