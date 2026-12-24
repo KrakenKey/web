@@ -33,7 +33,7 @@ ACM doesn't renew imported certificates, so this job is what keeps them current.
 
 ## 1. Issue the certificate
 
-Pick the key type now: ACM won't change it on re-import. ECDSA P-256 (the CLI's default) works with both ALB and CloudFront. RSA 2048 also works with both, if you have clients that need RSA.
+Pick the key type now: ACM won't change it on re-import. ECDSA P-256 works with both ALB and CloudFront. The CLI's default, P-384, doesn't work with CloudFront, so the command below sets `--key-type`. RSA 2048 also works with both, if you have clients that need RSA.
 
 ```bash
 umask 077

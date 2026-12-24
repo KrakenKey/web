@@ -49,7 +49,7 @@ To check it yourself: `curl -fsSL https://packages.krakenkey.io/keys/krakenkey.a
 **Binary download** (Linux, macOS, Windows): release archives are named `krakenkey_<version>_<os>_<arch>.tar.gz` (`.zip` for Windows). Check the archive against `checksums.txt` before installing it:
 
 ```bash
-VERSION=0.8.0
+VERSION=0.9.2
 ASSET=krakenkey_${VERSION}_linux_amd64.tar.gz   # or darwin_arm64, linux_arm64, ...
 BASE=https://github.com/KrakenKey/cli/releases/download/v$VERSION
 
@@ -92,7 +92,7 @@ krakenkey domain add example.com
 krakenkey domain verify <id>
 
 # 3. Issue a certificate
-krakenkey cert issue --domain example.com
+krakenkey cert issue --domain example.com --wait
 ```
 
 Every command and flag is listed in the [command reference](/docs/cli/commands/).
@@ -129,15 +129,17 @@ chmod 600 ~/.config/krakenkey/config.yaml
 
 ## Certificate chain
 
-`cert issue` and `cert submit` write three files alongside the private key:
+With `--wait`, `cert issue`, `cert submit`, `cert renew` and `cert retry` save three files once the certificate is issued. Without it, no certificate file is written; use `cert download` later.
 
 | File | Flag | Default | Contents |
 | --- | --- | --- | --- |
 | Leaf certificate | `--out` | `./<domain>.crt` | End-entity certificate only |
-| Intermediate chain | `--chain-out` | `./<domain>.chain.pem` | Intermediate CA certificates |
-| Full chain | `--fullchain-out` | `./<domain>.fullchain.pem` | Leaf + intermediates |
+| Intermediate chain | `--chain-out` | `./<domain>.chain.crt` | Intermediate CA certificates |
+| Full chain | `--fullchain-out` | `./<domain>.fullchain.crt` | Leaf + intermediates |
 
 Most web servers (nginx, Caddy, HAProxy) expect the full chain. Use `--fullchain-out` in production deployments.
+
+Files are written next to the old ones and then renamed into place. If one of them can't be written, none is replaced and the command exits 1. When a private key or certificate is already in place, the CLI doesn't leave you with a pair that doesn't match; see [`cert issue`](/docs/cli/commands/#issue-when-a-key-already-exists) and [scheduled renewals](/docs/cli/commands/#scheduled-renewals).
 
 `cert download` takes `--format` with `cert` (default), `chain` or `fullchain` for an already-issued certificate:
 
@@ -155,10 +157,13 @@ The CLI generates CSRs with Go's `crypto` standard library. Private keys are sav
 
 | `--key-type` | Algorithm | Key / curve | Signature |
 | --- | --- | --- | --- |
-| `ecdsa-p256` (default) | ECDSA | P-256 | ECDSA with SHA-256 |
-| `ecdsa-p384` | ECDSA | P-384 | ECDSA with SHA-384 |
+| `ecdsa-p384` (default) | ECDSA | P-384 | ECDSA with SHA-384 |
+| `ecdsa-p256` | ECDSA | P-256 | ECDSA with SHA-256 |
 | `rsa-2048` | RSA | 2048-bit | SHA-256 with RSA |
+| `rsa-3072` | RSA | 3072-bit | SHA-256 with RSA |
 | `rsa-4096` | RSA | 4096-bit | SHA-256 with RSA |
+
+Releases before v0.9.0 default to `ecdsa-p256` and don't have `rsa-3072`. Pass `--key-type ecdsa-p256` for services that don't take P-384 keys, such as CloudFront.
 
 ## Output formats
 
@@ -170,7 +175,7 @@ The CLI generates CSRs with Go's `crypto` standard library. Private keys are sav
 # CI/CD example: set KK_API_KEY from your secrets manager
 export KK_OUTPUT=json
 
-CERT_ID=$(krakenkey cert issue --domain "$DOMAIN" --key-type ecdsa-p256 | jq -r '.id')
+CERT_ID=$(krakenkey cert issue --domain "$DOMAIN" | jq -r '.id')
 ```
 
 ## CI/CD
@@ -184,7 +189,7 @@ CERT_ID=$(krakenkey cert issue --domain "$DOMAIN" --key-type ecdsa-p256 | jq -r 
     KK_API_KEY: ${{ secrets.KK_API_KEY }}
     KK_OUTPUT: json
   with:
-    args: cert issue --domain example.com --key-out ./example.com.key --out ./example.com.crt --fullchain-out ./example.com.fullchain.pem
+    args: cert issue --domain example.com --wait --key-out ./example.com.key --out ./example.com.crt --fullchain-out ./example.com.fullchain.pem
 ```
 
 **Generic shell:**
@@ -195,7 +200,7 @@ docker run --rm \
   -e KK_OUTPUT=json \
   -v "$(pwd)/certs:/out" \
   ghcr.io/krakenkey/cli:latest \
-  cert issue --domain example.com \
+  cert issue --domain example.com --wait \
     --key-out /out/example.com.key \
     --out /out/example.com.crt \
     --fullchain-out /out/example.com.fullchain.pem
@@ -205,9 +210,9 @@ docker run --rm \
 
 | Code | Meaning |
 | --- | --- |
-| 0 | Success |
-| 1 | General error (API error, validation failure, issuance failed) |
-| 2 | Authentication error (no API key, 401) |
+| 0 | Success, including `cert renew --if-due` when nothing is due |
+| 1 | General error (API error, validation failure, issuance failed, a file not saved) |
+| 2 | Authentication error (401: no API key, or the key was rejected) |
 | 3 | Not found (404) |
 | 4 | Rate limited (429) |
-| 5 | Configuration error |
+| 5 | Configuration or usage error, such as a missing required flag; `auth status` with no API key |

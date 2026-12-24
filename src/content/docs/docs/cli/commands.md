@@ -64,10 +64,11 @@ krakenkey cert list [--status <status>]             List certificates (filter: p
 krakenkey cert show <id>                            Show certificate details (and the failure reason if it failed)
 krakenkey cert download <id> [--out path]           Download certificate PEM
                               [--format cert|chain|fullchain]
-krakenkey cert renew <id> [--wait]                  Trigger manual renewal
+krakenkey cert renew <id> [--if-due] [--wait]       Renew now, or only when due (--wait saves the files)
+                          [--new-key]               Renew with a new private key (needs --wait)
 krakenkey cert revoke <id> [--reason N]             Revoke a certificate (RFC 5280 reason code 0–10)
-krakenkey cert retry <id> [--wait]                  Retry failed issuance
-krakenkey cert update <id>                          Update certificate settings
+krakenkey cert retry <id> [--wait]                  Retry a failed issuance or renewal
+krakenkey cert update <id> --auto-renew=true|false  Turn automatic renewal on or off
 krakenkey cert delete <id>                          Delete a certificate (failed or revoked only)
 ```
 
@@ -77,7 +78,7 @@ krakenkey cert delete <id>                          Delete a certificate (failed
 | --- | --- | --- |
 | `--domain` | | Primary domain (CN), required |
 | `--san` | | Additional SAN (repeat for multiple) |
-| `--key-type` | `ecdsa-p256` | Key type: `rsa-2048`, `rsa-4096`, `ecdsa-p256`, `ecdsa-p384` |
+| `--key-type` | `ecdsa-p384` | Key type: `ecdsa-p384`, `ecdsa-p256`, `rsa-2048`, `rsa-3072`, `rsa-4096` |
 | `--org` | | Organization (O) |
 | `--ou` | | Organizational unit (OU) |
 | `--locality` | | Locality (L) |
@@ -86,12 +87,23 @@ krakenkey cert delete <id>                          Delete a certificate (failed
 | `--key-out` | `./<domain>.key` | Private key output path |
 | `--csr-out` | `./<domain>.csr` | CSR output path |
 | `--out` | `./<domain>.crt` | Leaf certificate output path |
-| `--chain-out` | `./<domain>.chain.pem` | Intermediate CA chain output path |
-| `--fullchain-out` | `./<domain>.fullchain.pem` | Full chain output path (leaf + intermediates) |
-| `--auto-renew` | `false` | Enable automatic renewal |
-| `--wait` | `false` | Wait for issuance to complete |
+| `--chain-out` | `./<domain>.chain.crt` | Intermediate CA chain output path |
+| `--fullchain-out` | `./<domain>.fullchain.crt` | Full chain output path (leaf + intermediates) |
+| `--auto-renew` | on | `--auto-renew=false` turns automatic renewal off |
+| `--wait` | `false` | Wait for issuance, then save the certificate files |
 | `--poll-interval` | `15s` | How often to poll for status |
 | `--poll-timeout` | `10m` | Maximum time to wait |
+
+Auto-renewal is on by default. To turn it off, pass `--auto-renew=false` with the `=`; `--auto-renew false` turns it on.
+
+#### Issue when a key already exists
+
+If there is already a private key at `--key-out`, `cert issue` leaves it alone until KrakenKey has accepted the request, so a refused request doesn't break a running server:
+
+- With `--wait`, the new key waits in `<key-out>.pending`. Once the certificate is issued, the key, CSR and certificate files are installed together. If that doesn't finish, the old files stay in place and the error shows the command that installs the new ones later.
+- Without `--wait`, the new key is installed as soon as the request is accepted, and the old one is kept as `<key-out>.bak`.
+
+This needs CLI v0.9.2 or later.
 
 `cert submit` flags:
 
@@ -99,10 +111,10 @@ krakenkey cert delete <id>                          Delete a certificate (failed
 | --- | --- | --- |
 | `--csr` | | Path to CSR PEM file, required |
 | `--out` | `./<cn>.crt` | Leaf certificate output path |
-| `--chain-out` | `./<cn>.chain.pem` | Intermediate CA chain output path |
-| `--fullchain-out` | `./<cn>.fullchain.pem` | Full chain output path (leaf + intermediates) |
-| `--auto-renew` | `false` | Enable automatic renewal |
-| `--wait` | `false` | Wait for issuance to complete |
+| `--chain-out` | `./<cn>.chain.crt` | Intermediate CA chain output path |
+| `--fullchain-out` | `./<cn>.fullchain.crt` | Full chain output path (leaf + intermediates) |
+| `--auto-renew` | on | `--auto-renew=false` turns automatic renewal off |
+| `--wait` | `false` | Wait for issuance, then save the certificate files |
 | `--poll-interval` | `15s` | How often to poll for status |
 | `--poll-timeout` | `10m` | Maximum time to wait |
 
@@ -110,8 +122,50 @@ krakenkey cert delete <id>                          Delete a certificate (failed
 
 | Flag | Default | Description |
 | --- | --- | --- |
-| `--out` | `./<cn>.crt` | Output file path |
+| `--out` | `./<cn>.crt`, `.chain.crt` or `.fullchain.crt`, by format | Output file path |
 | `--format` | `cert` | `cert` (leaf only), `chain` (intermediates only), `fullchain` (leaf + intermediates) |
+
+`cert renew` flags:
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--if-due` | `false` | Renew only inside your plan's renewal window; otherwise exit 0. For scheduled jobs |
+| `--new-key` | `false` | Renew with a new private key instead of the current one. Needs `--wait` |
+| `--key-type` | `ecdsa-p384` | Key type for `--new-key`, as for `cert issue` |
+| `--key-out` | `./<cn>.key` | Private key path for `--new-key` |
+| `--csr-out` | `./<cn>.csr` | CSR path for `--new-key` |
+| `--out` | `./<cn>.crt` | Leaf certificate output path |
+| `--chain-out` | `./<cn>.chain.crt` | Intermediate CA chain output path |
+| `--fullchain-out` | `./<cn>.fullchain.crt` | Full chain output path (leaf + intermediates) |
+| `--wait` | `false` | Wait for the renewal, then save the files |
+| `--poll-interval` | `15s` | How often to poll for status |
+| `--poll-timeout` | `10m` | Maximum time to wait |
+
+`cert retry` takes `--out`, `--chain-out`, `--fullchain-out`, `--wait`, `--poll-interval` and `--poll-timeout`, with the same defaults. It retries a failed issuance, or a renewal that failed.
+
+A renewal reuses the certificate's CSR, so the private key stays valid. Use `--new-key --wait` to change the key: the new key waits in `<key-out>.pending` until the renewal succeeds, then the key and certificate files are installed together. If a renewal fails while the current certificate is still valid, that certificate stays in place, nothing is written, and the command exits 1 with the reason.
+
+`renew --wait` and `retry --wait` check that the certificate fits the private key in place before they replace one. If it belongs to another key, they write nothing and exit 1.
+
+#### Scheduled renewals
+
+`cert renew <id> --if-due --wait` is made for cron jobs and systemd timers:
+
+```bash
+krakenkey --output json cert renew 42 --if-due --wait \
+  --out /etc/ssl/krakenkey/example.crt \
+  --fullchain-out /etc/ssl/krakenkey/example.fullchain.crt
+```
+
+- **Due:** it renews, waits, and saves the new files.
+- **Already renewing:** it waits for that renewal and saves its result.
+- **Not due:** it compares your files with the certificate KrakenKey holds and saves the ones that are missing or outdated, for example after KrakenKey's own auto-renewal. Files you name with `--out`, `--chain-out` and `--fullchain-out` are created; default files are only updated if they exist. Files newer than KrakenKey's certificate are left alone.
+
+With `--output json`, a run that isn't due prints `"skipped": true` and lists the files it wrote in `savedFiles`. Reload your server when `savedFiles` is there or a certificate was renewed.
+
+A run that isn't due exits 1 and writes nothing when the certificate belongs to another private key than the one in place, when a file also holds a private key, or when the current certificate can't be fetched.
+
+Saving outdated files on a run that isn't due needs CLI v0.9.2 or later. With older releases, run `cert download` after it, as the scripts in the integration guides do. That works with every version.
 
 ## `krakenkey endpoint`
 
@@ -143,7 +197,7 @@ krakenkey endpoint region remove <id> <region>       Remove a hosted probe regio
 
 ```text
 krakenkey account show    Show profile, email, plan, and resource counts
-krakenkey account plan    Show subscription details and plan limits
+krakenkey account plan    Show plan, status, period end and any pending cancellation
 ```
 
 ## Global flags
@@ -153,6 +207,6 @@ krakenkey account plan    Show subscription details and plan limits
 --api-key string    API key (env: KK_API_KEY)
 --output string     Output format: text, json (env: KK_OUTPUT, default: text)
 --no-color          Disable colored output
---verbose           Enable verbose logging
+--verbose           Accepted, but currently has no effect
 --version           Print version and exit
 ```
