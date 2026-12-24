@@ -1194,6 +1194,9 @@
           },
           "401": {
             "description": "Invalid connector credentials"
+          },
+          "409": {
+            "description": "The connector's access was changed during the request"
           }
         }
       }
@@ -1486,7 +1489,7 @@
       "post": {
         "operationId": "TlsController_revoke",
         "summary": "Revoke a certificate",
-        "description": "Revokes an issued certificate. A certificate whose renewal is still waiting for a slot (status 'renewing', renewalQueuedAt set) can be revoked too; the waiting renewal is dropped.",
+        "description": "Revokes an issued certificate. A certificate whose renewal is still waiting for a slot (status 'renewing', renewalQueuedAt set) can be revoked too; the waiting renewal is dropped. Organization owners and admins can revoke any certificate of their organization, other members their own.",
         "parameters": [
           {
             "name": "id",
@@ -1539,7 +1542,7 @@
       "post": {
         "operationId": "TlsController_renew",
         "summary": "Renew a certificate",
-        "description": "Queues a renewal. Without a body the CSR stored at first issuance is used again. With { csrPem } the certificate is renewed with that CSR (for example a new key) and it replaces the stored CSR. For an `awaiting_csr` certificate, { csrPem } is required and its names must equal `requestedNames`; the certificate is then issued like a new request (status 'pending'), and ifDue always treats it as due. A renewal past the concurrent pending limit is not refused: it waits (202, queued: true, status 'renewing', renewalQueuedAt set) and starts on its own, oldest first, as earlier requests finish. Rate limited by the 'renewal' allowance, not 'expensive'.",
+        "description": "Queues a renewal. Without a body the CSR stored at first issuance is used again. With { csrPem } the certificate is renewed with that CSR (for example a new key) and it replaces the stored CSR. For an `awaiting_csr` certificate, { csrPem } is required and its names must equal `requestedNames`; the certificate is then issued like a new request (status 'pending'), and ifDue always treats it as due. The same goes for a `failed` connector-managed certificate, at most once an hour. A renewal past the concurrent pending limit is not refused: it waits (202, queued: true, status 'renewing', renewalQueuedAt set) and starts on its own, oldest first, as earlier requests finish. Rate limited by the 'renewal' allowance, not 'expensive'.",
         "parameters": [
           {
             "name": "id",
@@ -1589,10 +1592,10 @@
             "description": "Renewal accepted but waiting for a free slot under the plan's concurrent pending limit (skipped: false, queued: true, status 'renewing'); it starts on its own"
           },
           "400": {
-            "description": "Certificate not issued (pending, issuing, failed, revoking, revoked) or missing CSR data, invalid CSR, 'CSR names must match the certificate', or 'This certificate is waiting for a CSR' (awaiting_csr without csrPem)"
+            "description": "Certificate not issued (pending, issuing, failed unless connector-managed and sent with csrPem, revoking, revoked) or missing CSR data, invalid CSR, 'CSR names must match the certificate', or 'This certificate is waiting for a CSR' (awaiting_csr without csrPem)"
           },
           "402": {
-            "description": "Completing an awaiting_csr certificate only: monthly or concurrent pending limit reached. Renewals are never refused for plan limits."
+            "description": "Completing an awaiting_csr certificate, or issuing a failed connector-managed one again: a certificate limit was reached. Renewals are never refused for plan limits."
           },
           "403": {
             "description": "Viewers cannot renew certificates"
@@ -1601,7 +1604,7 @@
             "description": "Certificate not found"
           },
           "409": {
-            "description": "A renewal of the certificate is already running or waiting (status 'renewing', without ifDue), another request started one at the same moment, or another request completed the awaiting_csr certificate meanwhile"
+            "description": "A renewal of the certificate is already running or waiting (status 'renewing', without ifDue), another request started one at the same moment, or another request completed the awaiting_csr certificate meanwhile. Also when a connector requests a failed certificate again within an hour"
           }
         }
       }
@@ -1951,6 +1954,9 @@
         "responses": {
           "200": {
             "description": "Endpoint updated"
+          },
+          "400": {
+            "description": "Unknown probe id"
           },
           "404": {
             "description": "Endpoint not found"
@@ -3029,6 +3035,65 @@
         }
       }
     },
+    "/organizations/{id}/change-impact": {
+      "get": {
+        "operationId": "OrganizationsController_changeImpact",
+        "summary": "Show what a member leaving or deleting the organization changes",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Organization UUID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "change",
+            "required": true,
+            "in": "query",
+            "description": "The change to describe",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "member_leaves",
+                "member_becomes_viewer",
+                "organization_deleted"
+              ]
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "description": "The member it is about. Required unless the organization is deleted.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "Organizations"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Affected domains and certificates"
+          },
+          "403": {
+            "description": "Asking about someone else needs the owner or admin role; about deleting the organization, the owner role"
+          },
+          "404": {
+            "description": "Organization not found"
+          }
+        }
+      }
+    },
     "/organizations/{id}/members": {
       "post": {
         "operationId": "OrganizationsController_inviteMember",
@@ -3632,9 +3697,6 @@
         "responses": {
           "204": {
             "description": "Revoked"
-          },
-          "403": {
-            "description": "Viewers cannot change reports"
           },
           "404": {
             "description": "Report not found"
