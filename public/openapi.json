@@ -3838,7 +3838,7 @@
         ],
         "responses": {
           "200": {
-            "description": "User and all associated data deleted"
+            "description": "User and all associated data deleted. The sign-in account is deleted shortly after."
           },
           "403": {
             "description": "Access denied"
