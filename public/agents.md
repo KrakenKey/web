@@ -173,7 +173,7 @@ krakenkey --output json cert issue \
   openssl s_client -connect example.com:443 -servername example.com </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -enddate
   ```
 
-- Renewals: `krakenkey cert download <cert-id> --format fullchain --out <path>` fetches the current certificate. Suggest a daily cron job or CI step that downloads it and reloads the server, or use the GitHub Action `KrakenKey/cert-action` in CI.
+- Renewals: `krakenkey cert download <cert-id> --format fullchain --out <path>` fetches the current certificate. Suggest a daily cron job or CI step that downloads it and reloads the server, or use the GitHub Action `KrakenKey/cert-action` in CI. Traefik needs more than new files to reload (https://krakenkey.io/docs/integrations/traefik/), and Kubernetes keeps the certificate in a Secret (https://krakenkey.io/docs/integrations/kubernetes/).
 - Optional monitoring: `krakenkey endpoint add example.com` makes KrakenKey watch the live certificate. Add KrakenKey's hosted probes with `krakenkey endpoint region add <endpoint-id> us-east-1`; the free Starter plan includes one hosted endpoint, Pro 25 and Business 150. Other endpoints need a probe the user runs.
 
 Finish by telling the user:

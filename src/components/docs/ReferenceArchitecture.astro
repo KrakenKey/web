@@ -9,7 +9,7 @@
     <title id="arch-title">KrakenKey reference architecture</title>
     <desc id="arch-desc">
       KrakenKey exchanges CSRs and certificates with three kinds of client. On the host: a Linux server runs the
-      KrakenKey CLI on a timer and serves the certificate from nginx, HAProxy or Caddy. In a key vault: Azure Key
+      KrakenKey CLI on a timer and serves the certificate from nginx, HAProxy, Caddy or Traefik. In a key vault: Azure Key
       Vault creates the CSR, and App Service or Container Apps serve the merged certificate. In a pipeline: a
       GitHub Actions workflow or scheduled job renews the certificate and deploys it to servers over SSH or imports
       it into AWS Certificate Manager for load balancers and CloudFront. Probes, hosted by KrakenKey or running on
@@ -37,8 +37,9 @@
     <text class="kk-title" x="254" y="88">Linux server</text>
     <text class="kk-note" x="254" y="110">CLI + systemd timer</text>
     <rect class="kk-box" x="520" y="40" width="230" height="90" rx="10"></rect>
-    <text class="kk-title" x="535" y="78">nginx, HAProxy, Caddy</text>
-    <text class="kk-note" x="535" y="100">reads the files, reloads</text>
+    <text class="kk-title" x="535" y="70">nginx, HAProxy,</text>
+    <text class="kk-title" x="535" y="92">Caddy, Traefik</text>
+    <text class="kk-note" x="535" y="114">reads the files, reloads</text>
 
     <!-- Lane B: key vault -->
     <rect class="kk-box kk-yours" x="240" y="155" width="220" height="90" rx="10"></rect>

@@ -14,7 +14,7 @@ export interface RoadmapColumn {
   items: RoadmapItem[];
 }
 
-export const updated = '2026-10-11';
+export const updated = '2026-12-24';
 
 export const columns: RoadmapColumn[] = [
   {
@@ -25,7 +25,7 @@ export const columns: RoadmapColumn[] = [
       {
         title: 'Renewal guides for 100-day certificates',
         description:
-          'Certificate lifetimes drop to 100 days on 2027-03-15. Guides for nginx, Traefik, HAProxy, IIS and Kubernetes: issue with the CLI, renew on a daily timer, write the chain where the server expects it, and reload.',
+          'Certificate lifetimes drop to 100 days on 2027-03-15. The guides for nginx, HAProxy, Caddy, Traefik and Kubernetes are out: issue with the CLI, renew on a daily timer, write the chain where the server expects it, and reload. An IIS guide is still to come.',
         link: { href: 'https://github.com/KrakenKey/web/issues/86', label: 'web#86' },
       },
       {
@@ -78,6 +78,12 @@ export const columns: RoadmapColumn[] = [
 ];
 
 export const shipped: RoadmapItem[] = [
+  {
+    title: 'Traefik and Kubernetes guides',
+    description:
+      'Renew certificates for Traefik without a restart, and keep a TLS Secret renewed from a CronJob or CI with access to that one Secret.',
+    link: { href: '/docs/integrations/kubernetes/', label: 'Kubernetes guide' },
+  },
   {
     title: 'KrakenKey Connector',
     description:

@@ -15,6 +15,8 @@ If you are an AI agent setting up certificates for a user, follow the runbook: i
 - [CLI install and configuration](https://krakenkey.io/docs/cli/): install, config, output formats, CI usage, exit codes
 - [CLI command reference](https://krakenkey.io/docs/cli/commands/): every command and flag
 - [Connector](https://krakenkey.io/docs/connector/): customer-hosted service that renews certificates with local or Key Vault keys and deploys them to files, Azure Key Vault, Azure Application Gateway or AWS ACM, with TLS verification and rollback; installs from apt, dnf, Homebrew or a container image
+- [Traefik](https://krakenkey.io/docs/integrations/traefik/): load a certificate with the file provider, renew it with a systemd timer or cron, and make Traefik reload it
+- [Kubernetes](https://krakenkey.io/docs/integrations/kubernetes/): keep a kubernetes.io/tls Secret renewed from a CronJob or from CI, with RBAC for that one Secret
 - [Azure Key Vault](https://krakenkey.io/docs/integrations/azure-key-vault/): issue from a Key Vault CSR and bind in App Service or Container Apps
 - [Terraform](https://krakenkey.io/docs/integrations/terraform/): the krakenkey/krakenkey provider for domains, certificates, monitoring and alert channels
 
