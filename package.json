@@ -10,9 +10,9 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
-    "@astrojs/starlight": "^0.43.3",
-    "astro": "^7.5.2",
-    "starlight-openapi": "^0.27.2"
+    "@astrojs/starlight": "^0.43.4",
+    "astro": "^7.5.3",
+    "starlight-openapi": "^0.27.3"
   },
   "overrides": {
     "form-data": "^4.0.6"
